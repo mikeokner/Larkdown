@@ -79,8 +79,14 @@ and choose **Change All**.
 
 ## Implementation map
 
-- `LarkdownDocument.swift` preserves UTF-8 BOM and line-ending state and connects
-  native saving and undo.
+- `LarkdownDocument.swift` preserves UTF-8 BOM and line-ending state, tracks
+  per-document external reload policy, and connects native saving and undo.
+- `DocumentFileMonitor.swift` watches each saved document URL for in-place writes
+  and atomic replacements.
+- `DocumentContainerViewController.swift` and `ExternalChangeBannerView.swift`
+  present a per-window banner when a file changes on disk while auto-reload is off.
+- `DocumentReloadState.swift` in `LarkdownCore` holds the per-document
+  auto-reload and banner state machine.
 - `EditorSplitViewController.swift` debounces rendering, rejects stale results,
   and synchronizes editor scrolling to preview.
 - `MarkdownEditorViewController.swift` owns `NSTextView` and highlighting.

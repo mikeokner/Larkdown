@@ -48,6 +48,7 @@ final class LarkdownUITests: XCTestCase {
         XCTAssertTrue(app.menuItems["New"].exists)
         XCTAssertTrue(app.menuItems["Open…"].exists)
         XCTAssertTrue(app.menuItems["Open Recent"].exists)
+        XCTAssertTrue(app.menuItems["Auto-Reload Changes from Disk"].exists)
         app.typeKey(.escape, modifierFlags: [])
 
         app.menuBars.menuBarItems["Edit"].click()
