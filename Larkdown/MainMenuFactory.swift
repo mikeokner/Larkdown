@@ -49,6 +49,8 @@ enum MainMenuFactory {
         menu.addItem(withTitle: "Save", action: #selector(NSDocument.save(_:)), keyEquivalent: "s")
         menu.addItem(withTitle: "Save As…", action: #selector(NSDocument.saveAs(_:)), keyEquivalent: "S")
         menu.addItem(withTitle: "Revert to Saved", action: #selector(NSDocument.revertToSaved(_:)), keyEquivalent: "")
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Auto-Reload Changes from Disk", action: #selector(LarkdownDocument.toggleAutoReload(_:)), keyEquivalent: "")
         item.submenu = menu
         return item
     }

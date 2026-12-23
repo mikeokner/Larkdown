@@ -70,6 +70,7 @@ final class EditorSplitViewController: NSSplitViewController {
         }
 
         markdownDocument.text = text
+        markdownDocument.noteLocalEdit()
         scheduleRender(immediate: false)
     }
 

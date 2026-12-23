@@ -19,6 +19,7 @@ final class MarkdownEditorViewController: NSViewController, NSTextViewDelegate {
     private let highlightQueue = DispatchQueue(label: "Larkdown.highlight", qos: .utility)
     private let headingFont = NSFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
     private var isApplyingSyntaxHighlighting = false
+    private var isReplacingText = false
     private var syntaxHighlightWorkItem: DispatchWorkItem?
     private var syntaxHighlightGeneration = 0
 
@@ -93,7 +94,7 @@ final class MarkdownEditorViewController: NSViewController, NSTextViewDelegate {
     }
 
     func textDidChange(_ notification: Notification) {
-        guard !isApplyingSyntaxHighlighting else {
+        guard !isApplyingSyntaxHighlighting, !isReplacingText else {
             return
         }
 
@@ -121,7 +122,9 @@ final class MarkdownEditorViewController: NSViewController, NSTextViewDelegate {
         let scrollOrigin = scrollView.contentView.bounds.origin
         let selectedRange = textView.selectedRange()
 
+        isReplacingText = true
         textView.string = text
+        isReplacingText = false
         textView.typingAttributes = baseAttributes
         scheduleSyntaxHighlighting(after: .milliseconds(0))
 
