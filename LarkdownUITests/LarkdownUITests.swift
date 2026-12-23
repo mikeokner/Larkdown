@@ -48,6 +48,8 @@ final class LarkdownUITests: XCTestCase {
         XCTAssertTrue(app.menuItems["New"].exists)
         XCTAssertTrue(app.menuItems["Open…"].exists)
         XCTAssertTrue(app.menuItems["Open Recent"].exists)
+        XCTAssertTrue(app.menuItems["Export as PDF…"].exists)
+        XCTAssertTrue(app.menuItems["Print…"].exists)
         app.typeKey(.escape, modifierFlags: [])
 
         app.menuBars.menuBarItems["Edit"].click()

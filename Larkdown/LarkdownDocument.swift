@@ -1,5 +1,6 @@
 import AppKit
 import LarkdownCore
+import UniformTypeIdentifiers
 
 final class LarkdownDocument: NSDocument {
     var text = ""
@@ -65,5 +66,86 @@ final class LarkdownDocument: NSDocument {
     ) {
         onWillSave?()
         super.save(to: url, ofType: typeName, for: saveOperation, completionHandler: completionHandler)
+    }
+
+    override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(exportAsPDF(_:)) || menuItem.action == #selector(printDocument(_:)) {
+            return !isClosed
+        }
+        return super.validateMenuItem(menuItem)
+    }
+
+    @MainActor
+    @objc func exportAsPDF(_ sender: Any?) {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.pdf]
+        panel.canCreateDirectories = true
+        panel.isExtensionHidden = false
+        panel.nameFieldStringValue = MarkdownPDFExporter.defaultPDFFileName(for: fileURL, displayName: displayName)
+        panel.directoryURL = fileURL?.deletingLastPathComponent()
+
+        let source = text
+        let documentURL = fileURL
+        let printInfo = self.printInfo
+        let hostWindow = windowForSheet
+
+        let handleSelection: (NSApplication.ModalResponse) -> Void = { [weak self] response in
+            guard response == .OK, let destinationURL = panel.url, let self, !self.isClosed else {
+                return
+            }
+
+            Task { @MainActor [weak self] in
+                guard let self, !self.isClosed else { return }
+                let exporter = MarkdownPDFExporter()
+                do {
+                    try await exporter.exportPDF(
+                        source: source,
+                        documentURL: documentURL,
+                        printInfo: printInfo,
+                        to: destinationURL,
+                        hostWindow: self.windowForSheet
+                    )
+                } catch {
+                    if let window = self.windowForSheet {
+                        _ = await NSAlert(error: error).beginSheetModal(for: window)
+                    } else {
+                        NSAlert(error: error).runModal()
+                    }
+                }
+            }
+        }
+
+        if let hostWindow {
+            panel.beginSheetModal(for: hostWindow, completionHandler: handleSelection)
+        } else {
+            handleSelection(panel.runModal())
+        }
+    }
+
+    @MainActor
+    override func printDocument(_ sender: Any?) {
+        let source = text
+        let documentURL = fileURL
+        let printInfo = self.printInfo
+        let hostWindow = windowForSheet
+
+        Task { @MainActor [weak self] in
+            guard let self, !self.isClosed else { return }
+            let exporter = MarkdownPDFExporter()
+            do {
+                try await exporter.printDocument(
+                    source: source,
+                    documentURL: documentURL,
+                    printInfo: printInfo,
+                    hostWindow: hostWindow
+                )
+            } catch {
+                if let window = self.windowForSheet {
+                    _ = await NSAlert(error: error).beginSheetModal(for: window)
+                } else {
+                    NSAlert(error: error).runModal()
+                }
+            }
+        }
     }
 }
