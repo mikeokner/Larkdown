@@ -108,11 +108,50 @@ public enum PreviewHTMLDocument {
       font-size: 0.9em;
       margin-top: 24px;
     }
+    @media print {
+      :root {
+        color-scheme: light;
+        --body: #ffffff;
+        --text: #1f2328;
+        --muted: #59636e;
+        --border: #d1d9e0;
+        --code-bg: #f6f8fa;
+        --link: #0969da;
+        --quote: #59636e;
+      }
+      .markdown-body {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+      h1, h2, h3, h4, h5, h6 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      pre, blockquote, img, tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        overflow: visible;
+      }
+      code, pre, th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table {
+        display: table;
+        overflow: visible;
+        width: 100%;
+      }
+    }
     """
 
     private static let highlightStyle = """
     \(resource(named: "github.min", extension: "css", subdirectory: "highlightjs"))
-    @media (prefers-color-scheme: dark) {
+    @media screen and (prefers-color-scheme: dark) {
       \(resource(named: "github-dark.min", extension: "css", subdirectory: "highlightjs"))
     }
     """

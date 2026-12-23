@@ -243,4 +243,13 @@ struct LarkdownCoreTests {
         #expect(PreviewResource.fileURL(for: imageURL.absoluteURL)?.path == "/Users/test/My Docs/img/café 1.png")
         #expect(PreviewResource.fileURL(for: URL(string: "https://example.com/a.png")!) == nil)
     }
+
+    @Test func previewDocumentIncludesPrintStylesAndScopesDarkSyntaxToScreen() {
+        let document = MarkdownRenderer().render(source: "# Printable").previewDocument
+
+        #expect(document.contains("@media print"))
+        #expect(document.contains("color-scheme: light;"))
+        #expect(document.contains("@media screen and (prefers-color-scheme: dark)"))
+        #expect(!document.contains("@media (prefers-color-scheme: dark)"))
+    }
 }

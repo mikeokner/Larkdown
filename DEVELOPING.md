@@ -86,6 +86,8 @@ and choose **Change All**.
 - `MarkdownEditorViewController.swift` owns `NSTextView` and highlighting.
 - `MarkdownPreviewViewController.swift` owns a nonpersistent `WKWebView`,
   incremental updates, and link navigation.
+- `MarkdownPDFExporter.swift` renders Markdown into an offscreen light-mode
+  `WKWebView` and prints or exports paginated PDFs via `WKWebView.printOperation(with:)`.
 - `PreviewResourceSchemeHandler.swift` serves local files to the preview through
   the `larkdown-file` scheme.
 - `UpdaterController.swift` starts Sparkle when the app has a valid public key and
