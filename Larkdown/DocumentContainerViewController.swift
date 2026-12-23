@@ -4,6 +4,7 @@ import LarkdownCore
 final class DocumentContainerViewController: NSViewController {
     let splitViewController: EditorSplitViewController
     let bannerView = ExternalChangeBannerView()
+    let autoReloadOverlayView = AutoReloadStatusOverlayView()
 
     private let document: LarkdownDocument
     private var splitTopToViewConstraint: NSLayoutConstraint?
@@ -34,9 +35,11 @@ final class DocumentContainerViewController: NSViewController {
 
         bannerView.translatesAutoresizingMaskIntoConstraints = false
         splitViewController.view.translatesAutoresizingMaskIntoConstraints = false
+        autoReloadOverlayView.translatesAutoresizingMaskIntoConstraints = false
 
         view.addSubview(bannerView)
         view.addSubview(splitViewController.view)
+        view.addSubview(autoReloadOverlayView)
 
         let topToView = splitViewController.view.topAnchor.constraint(equalTo: view.topAnchor)
         let topToBanner = splitViewController.view.topAnchor.constraint(equalTo: bannerView.bottomAnchor)
@@ -50,7 +53,10 @@ final class DocumentContainerViewController: NSViewController {
 
             splitViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             splitViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            splitViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            splitViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            autoReloadOverlayView.topAnchor.constraint(equalTo: splitViewController.view.topAnchor, constant: 10),
+            autoReloadOverlayView.trailingAnchor.constraint(equalTo: splitViewController.view.trailingAnchor, constant: -14)
         ])
 
         bannerView.onReload = { [weak document] in
@@ -61,6 +67,9 @@ final class DocumentContainerViewController: NSViewController {
         }
         document.onExternalChangeBannerChanged = { [weak self] banner in
             self?.applyBanner(banner)
+        }
+        document.onDidAutoReload = { [weak self] in
+            self?.autoReloadOverlayView.show()
         }
         applyBanner(document.reloadState.banner)
     }
@@ -73,6 +82,9 @@ final class DocumentContainerViewController: NSViewController {
     private func applyBanner(_ banner: ExternalDiskChangeBanner) {
         bannerView.update(for: banner)
         let isVisible = banner != .none
+        if isVisible {
+            autoReloadOverlayView.hideImmediately()
+        }
         splitTopToViewConstraint?.isActive = !isVisible
         splitTopToBannerConstraint?.isActive = isVisible
     }

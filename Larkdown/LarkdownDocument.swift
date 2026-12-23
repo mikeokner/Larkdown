@@ -28,6 +28,7 @@ final class LarkdownDocument: NSDocument {
     var onTextReplaced: (() -> Void)?
     var onWillSave: (() -> Void)?
     var onExternalChangeBannerChanged: ((ExternalDiskChangeBanner) -> Void)?
+    var onDidAutoReload: (() -> Void)?
 
     override class var autosavesInPlace: Bool {
         true
@@ -159,6 +160,9 @@ final class LarkdownDocument: NSDocument {
         do {
             try revert(toContentsOf: url, ofType: fileType)
             fileMonitor.start(watching: url)
+            if !interactive {
+                onDidAutoReload?()
+            }
         } catch {
             if interactive {
                 NSAlert(error: error).runModal()

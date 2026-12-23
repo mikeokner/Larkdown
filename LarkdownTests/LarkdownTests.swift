@@ -247,6 +247,7 @@ struct DocumentEditingTests {
 
         #expect(document.reloadState.isAutoReloadEnabled)
         #expect(container.bannerView.isHidden)
+        #expect(container.autoReloadOverlayView.isHidden)
 
         // In-place write
         let handle = try FileHandle(forWritingTo: url)
@@ -257,6 +258,8 @@ struct DocumentEditingTests {
         try await waitUntil { document.text == "# Updated In Place\n" }
         #expect(editor.string == "# Updated In Place\n")
         #expect(container.bannerView.isHidden)
+        #expect(!container.autoReloadOverlayView.isHidden)
+        #expect(container.autoReloadOverlayView.alphaValue == 1)
 
         // Atomic write (replaces inode)
         try Data("# Updated Atomically\n".utf8).write(to: url, options: .atomic)
@@ -264,6 +267,33 @@ struct DocumentEditingTests {
         try await waitUntil { document.text == "# Updated Atomically\n" }
         #expect(editor.string == "# Updated Atomically\n")
         #expect(container.bannerView.isHidden)
+        #expect(!container.autoReloadOverlayView.isHidden)
+        #expect(container.autoReloadOverlayView.alphaValue == 1)
+    }
+
+    @MainActor
+    @Test func autoReloadStatusOverlayShowsFadesOutAndResetsTimerOnRetrigger() async throws {
+        let overlay = AutoReloadStatusOverlayView(displayDuration: 0.15, fadeDuration: 0.05)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+        defer { window.close() }
+        window.contentView?.addSubview(overlay)
+
+        #expect(overlay.isHidden)
+        #expect(overlay.hitTest(.zero) == nil)
+
+        overlay.show()
+        #expect(!overlay.isHidden)
+        #expect(overlay.alphaValue == 1)
+
+        // Re-triggering before expiration keeps it visible past the original deadline.
+        try await Task.sleep(for: .milliseconds(90))
+        overlay.show()
+        try await Task.sleep(for: .milliseconds(90))
+        #expect(!overlay.isHidden)
+
+        // After the refreshed display + fade duration elapses, it hides.
+        try await waitUntil { overlay.isHidden }
+        #expect(overlay.alphaValue == 0)
     }
 
     @MainActor
